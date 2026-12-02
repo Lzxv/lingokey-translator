@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LingoKey Settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="layout">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">LK</span>
+        <div>
+          <h1 data-i18n="optionsTitle">LingoKey Settings</h1>
+          <p data-i18n="optionsSubtitle">All API keys stay locally in your browser.</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-export" class="btn" data-i18n="exportConfig">Export</button>
+        <button id="btn-import" class="btn" data-i18n="importConfig">Import</button>
+        <input id="file-import" type="file" accept="application/json" hidden />
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 data-i18n="profilesHeading">LLM API Profiles</h2>
+            <p class="sub" data-i18n="profilesSub">Save multiple providers/models and switch with one click</p>
+          </div>
+          <button id="btn-add-profile" class="btn btn-primary" data-i18n="newProfile">+ New Profile</button>
+        </div>
+
+        <div class="profile-layout">
+          <div id="profile-list" class="profile-list"></div>
+
+          <div class="profile-editor">
+            <div class="preset-bar">
+              <span class="preset-label" data-i18n="presetLabel">Quick Presets:</span>
+              <div id="preset-chips" class="preset-chips"></div>
+            </div>
+
+            <div class="form-grid">
+              <label class="field">
+                <span data-i18n="profileName">Profile Name</span>
+                <input id="p-name" type="text" data-i18n-placeholder="profileNamePlaceholder" />
+              </label>
+
+              <label class="field">
+                <span data-i18n="apiProtocol">API Protocol</span>
+                <select id="p-api-type">
+                  <option value="openai" data-i18n="protoOpenai">OpenAI-Compatible (/chat/completions)</option>
+                  <option value="anthropic" data-i18n="protoAnthropic">Anthropic Claude (/messages)</option>
+                  <option value="gemini" data-i18n="protoGemini">Google Gemini (generateContent)</option>
+                </select>
+              </label>
+
+              <label class="field full">
+                <span data-i18n="baseUrl">API Base URL</span>
+                <input id="p-base-url" type="url" placeholder="https://api.openai.com/v1" />
+              </label>
+
+              <label class="field full">
+                <span><span data-i18n="apiKey">API Key</span> <small id="key-hint" class="muted"></small></span>
+                <div class="input-with-btn">
+                  <input id="p-api-key" type="password" placeholder="sk-..." autocomplete="off" />
+                  <button id="btn-toggle-key" class="btn" type="button" data-i18n="show">Show</button>
+                </div>
+              </label>
+
+              <label class="field full">
+                <span data-i18n="modelName">Model ID</span>
+                <div class="input-with-btn">
+                  <input id="p-model" type="text" list="model-suggestions" placeholder="gpt-5-mini / deepseek-flash / gemini-3.8-flash" />
+                  <button id="btn-fetch-models" class="btn" type="button" data-i18n="fetchModels">Fetch Models</button>
+                </div>
+                <datalist id="model-suggestions"></datalist>
+                <small id="fetch-models-status" class="muted"></small>
+              </label>
+
+              <label class="field full">
+                <span>Temperature: <strong id="p-temp-val">0.2</strong></span>
+                <input id="p-temperature" type="range" min="0" max="1" step="0.05" value="0.2" />
+              </label>
+
+              <label class="field full">
+                <span data-i18n="customHeaders">Custom Headers</span>
+                <textarea id="p-headers" rows="2" placeholder="HTTP-Referer: https://yourdomain.com"></textarea>
+              </label>
+            </div>
+
+            <div class="editor-actions">
+              <div class="left-actions">
+                <button id="btn-test" class="btn" data-i18n="testConnection">Test Connection</button>
+                <span id="test-result" class="test-result"></span>
+              </div>
+              <div class="right-actions">
+                <button id="btn-delete-profile" class="btn btn-danger" data-i18n="deleteProfile">Delete</button>
+                <button id="btn-save-profile" class="btn btn-primary" data-i18n="saveProfile">Save & Activate</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 data-i18n="prefsHeading">Preferences & Performance</h2>
+            <p class="sub" data-i18n="prefsSub">Language, bilingual layout, concurrency, and local cache</p>
+          </div>
+          <button id="btn-save-prefs" class="btn btn-primary" data-i18n="savePrefs">Save Preferences</button>
+        </div>
+
+        <div class="prefs-grid">
+          <label class="field">
+            <span data-i18n="uiLanguage">Interface Language</span>
+            <select id="pref-ui-lang"></select>
+          </label>
+          <label class="field">
+            <span data-i18n="defaultSourceLang">Default Source Language</span>
+            <select id="pref-source"></select>
+          </label>
+          <label class="field">
+            <span data-i18n="defaultTargetLang">Default Target Language</span>
+            <select id="pref-target"></select>
+          </label>
+          <label class="field">
+            <span data-i18n="defaultStyle">Default Translation Style</span>
+            <select id="pref-style"></select>
+          </label>
+          <label class="field">
+            <span data-i18n="bilingualStyle">Bilingual Block Style</span>
+            <select id="pref-bilingual-style">
+              <option value="subtle" data-i18n="bilingualSubtle">Subtle Left Accent</option>
+              <option value="highlight" data-i18n="bilingualHighlight">Soft Tinted Card</option>
+              <option value="underline" data-i18n="bilingualUnderline">Dashed Underline</option>
+            </select>
+          </label>
+          <label class="field">
+            <span data-i18n="concurrency">Page Translation Concurrency (1–6)</span>
+            <input id="pref-concurrency" type="number" min="1" max="6" value="3" />
+          </label>
+          <div class="field full switches">
+            <label class="checkbox">
+              <input id="pref-selection-btn" type="checkbox" />
+              <span data-i18n="enableSelectionBtn">Show floating icon when selecting text</span>
+            </label>
+            <label class="checkbox">
+              <input id="pref-cache" type="checkbox" />
+              <span data-i18n="enableCache">Enable local translation cache</span>
+            </label>
+          </div>
+
+          <label class="field full">
+            <span data-i18n="customSystemPrompt">Custom System Prompt</span>
+            <textarea id="pref-system-prompt" rows="3" data-i18n-placeholder="customPromptPlaceholder"></textarea>
+          </label>
+
+          <label class="field full">
+            <span data-i18n="excludedDomains">Excluded Domains</span>
+            <textarea id="pref-excluded" rows="3" placeholder="localhost&#10;127.0.0.1"></textarea>
+          </label>
+        </div>
+
+        <div class="cache-bar">
+          <span id="cache-info" class="muted"></span>
+          <button id="btn-clear-cache" class="btn" data-i18n="clearCache">Clear Cache</button>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" hidden></div>
+  </div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

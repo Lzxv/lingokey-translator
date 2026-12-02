@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "LingoKey - 自定义大模型 AI 翻译"
+  },
+  "extShortName": {
+    "message": "LingoKey"
+  },
+  "extDescription": {
+    "message": "支持自定义大模型 API（OpenAI / DeepSeek / Claude / Gemini / Ollama）的沉浸式双语网页与划词流式翻译插件。"
+  },
+  "cmdTogglePage": {
+    "message": "开启/关闭沉浸式双语网页翻译"
+  },
+  "cmdTranslateSelection": {
+    "message": "翻译当前选中的文本"
+  }
+}

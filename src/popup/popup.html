@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LingoKey</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="logo-dot">LK</span>
+        <div>
+          <div class="brand-name">LingoKey</div>
+          <div class="brand-sub" data-i18n="brandSub">BYOK AI Translator</div>
+        </div>
+      </div>
+      <button id="btn-options" class="icon-btn" data-i18n-title="settings">⚙ <span data-i18n="settings">Settings</span></button>
+    </header>
+
+    <div id="api-warning" class="warning-banner" hidden>
+      <span data-i18n="missingKeyWarning">API Key is not configured</span>
+      <button id="btn-goto-key" class="link-btn" data-i18n="configureNow">Configure →</button>
+    </div>
+
+    <section class="hero-action">
+      <button id="btn-page-translate" class="primary-btn">
+        <span id="page-btn-label" data-i18n="translatePage">Bilingual Page Translate</span>
+        <kbd>Alt+T</kbd>
+      </button>
+    </section>
+
+    <section class="controls-grid">
+      <label class="field">
+        <span data-i18n="activeProfile">Active Model Profile</span>
+        <select id="select-profile"></select>
+      </label>
+      <div class="row-2">
+        <label class="field">
+          <span data-i18n="targetLang">Target Language</span>
+          <select id="select-target"></select>
+        </label>
+        <label class="field">
+          <span data-i18n="style">Style</span>
+          <select id="select-style"></select>
+        </label>
+      </div>
+    </section>
+
+    <section class="quick-box">
+      <div class="box-label">
+        <span data-i18n="quickTranslate">Quick Translate</span>
+        <span id="quick-status" class="muted" data-i18n="ctrlEnterHint">Ctrl+Enter to send</span>
+      </div>
+      <textarea id="input-text" rows="3" data-i18n-placeholder="quickPlaceholder" placeholder="Paste or type text to translate..."></textarea>
+      <div class="quick-actions">
+        <button id="btn-clear" class="ghost-btn" data-i18n="clear">Clear</button>
+        <button id="btn-translate" class="secondary-btn" data-i18n="translateNow">Translate</button>
+      </div>
+      <div id="output-wrap" class="output-wrap" hidden>
+        <div id="output-text" class="output-text"></div>
+        <div class="output-bar">
+          <span id="output-meta" class="muted"></span>
+          <button id="btn-copy" class="ghost-btn" data-i18n="copyResult">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span id="stats-text"></span>
+      <a href="#" id="link-options" data-i18n="manageProfiles">Manage API Profiles</a>
+    </footer>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

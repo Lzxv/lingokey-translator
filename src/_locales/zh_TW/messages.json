@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "LingoKey - 自訂大模型 AI 翻譯"
+  },
+  "extShortName": {
+    "message": "LingoKey"
+  },
+  "extDescription": {
+    "message": "支援自訂大模型 API（OpenAI / DeepSeek / Claude / Gemini / Ollama）的沉浸式雙語網頁與選詞串流翻譯擴充功能。"
+  },
+  "cmdTogglePage": {
+    "message": "開啟/關閉沉浸式雙語網頁翻譯"
+  },
+  "cmdTranslateSelection": {
+    "message": "翻譯目前選取的文字"
+  }
+}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — LingoKey</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="logo">LK</span>
+        <span>LingoKey</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container doc">
+    <h1>Privacy Policy / 隐私政策</h1>
+    <p class="muted">Last Updated: December 2026</p>
+
+    <h2>1. Zero Data Collection</h2>
+    <p>LingoKey is a privacy-first, local browser extension. We do <strong>not</strong> collect, store, track, or sell any personal data, browsing history, translated content, or API keys.</p>
+
+    <h2>2. Local Storage of API Keys & Preferences</h2>
+    <p>All LLM API keys, Base URLs, model profiles, UI preferences, and local translation caches are stored exclusively in your browser's local storage (<code>chrome.storage.local</code>) and are never transmitted to LingoKey developer servers.</p>
+
+    <h2>3. Direct Communication with Your Chosen LLM Provider</h2>
+    <p>When you initiate a translation, LingoKey sends the selected text directly from your browser to the API endpoint you configured (e.g., OpenAI, DeepSeek, Anthropic, Google Gemini, OpenRouter, or local Ollama). That data transmission is governed by your chosen provider's privacy policy.</p>
+
+    <h2>4. Extension Permissions</h2>
+    <ul>
+      <li><strong>storage</strong>: Stores your local settings, profiles, and translation cache.</li>
+      <li><strong>activeTab / contextMenus</strong>: Enables right-click menu translation, keyboard shortcuts, and bilingual webpage translation on the active tab.</li>
+      <li><strong>host_permissions</strong>: Allows the background service worker to connect directly to your configured LLM API endpoints (including localhost) without webpage CORS restrictions.</li>
+    </ul>
+
+    <hr style="border:none;border-top:1px solid #e2e8f0;margin:32px 0;" />
+
+    <h2>中文说明</h2>
+    <p>LingoKey 坚持隐私优先原则，不收集、不上传、不出售任何用户的浏览历史、翻译文本或 API Key。所有配置与翻译缓存均仅保存在本地浏览器（<code>chrome.storage.local</code>），翻译请求由你的浏览器直连你在设置中自行填写的大模型服务商。</p>
+  </main>
+</body>
+</html>

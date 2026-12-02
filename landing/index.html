@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LingoKey — Bring Your Own LLM API Browser Translator</title>
+  <meta name="description" content="Privacy-first bilingual webpage & selection translator powered by your own LLM API (OpenAI, DeepSeek, Claude, Gemini, Ollama)." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <div class="brand">
+        <span class="logo">LK</span>
+        <span>LingoKey</span>
+      </div>
+      <div class="nav-links">
+        <a href="#features" data-i18n="navFeatures">Features</a>
+        <a href="#providers" data-i18n="navProviders">Models</a>
+        <a href="privacy.html" data-i18n="navPrivacy">Privacy</a>
+        <select id="lang-switch" class="lang-switch" aria-label="Language">
+          <option value="en">English</option>
+          <option value="zh">简体中文</option>
+          <option value="ja">日本語</option>
+        </select>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="pill" data-i18n="pill">Chrome / Edge Manifest V3 · Zero-Proxy Privacy</span>
+      <h1 data-i18n="heroTitle">Translate the Web with Your Own LLM API</h1>
+      <p class="hero-desc" data-i18n="heroDesc">
+        Skip expensive monthly translation subscriptions. Connect OpenAI GPT-5, DeepSeek V4, Claude 5.5, Gemini 4, or local Ollama directly from your browser for streaming selection and immersive bilingual webpage translation.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#download" data-i18n="ctaInstall">Install Extension</a>
+        <a class="btn btn-outline" href="#features" data-i18n="ctaFeatures">Explore Features</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="features" class="section">
+    <div class="container">
+      <h2 data-i18n="featHeading">Why LingoKey?</h2>
+      <div class="grid-3">
+        <div class="feature-card">
+          <h3 data-i18n="f1Title">Bring Your Own Key (BYOK)</h3>
+          <p data-i18n="f1Desc">Save multiple provider profiles and switch in one click. Supports OpenAI-compatible APIs, Anthropic Claude, Google Gemini, local Ollama, and live model list fetching.</p>
+        </div>
+        <div class="feature-card">
+          <h3 data-i18n="f2Title">Immersive Bilingual Reading</h3>
+          <p data-i18n="f2Desc">Toggle clean side-by-side paragraph translations on any webpage (Alt+T). Automatically skips code blocks and navigation bars with batched concurrent requests.</p>
+        </div>
+        <div class="feature-card">
+          <h3 data-i18n="f3Title">Streaming & Local LRU Cache</h3>
+          <p data-i18n="f3Desc">Instant SSE streaming for selected text plus a built-in local LRU cache so repeated segments cost zero API tokens.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="providers" class="section section-alt">
+    <div class="container">
+      <h2 data-i18n="provHeading">Up-to-Date Model Presets + Live Model Fetch</h2>
+      <div class="chips">
+        <span>OpenAI GPT-5 / GPT-4.1</span>
+        <span>DeepSeek Flash / V4 Pro</span>
+        <span>Claude 5.5 Haiku / Sonnet / Opus</span>
+        <span>Gemini 3.8 Flash / Gemini 4</span>
+        <span>OpenRouter</span>
+        <span>SiliconFlow (Qwen3)</span>
+        <span>Ollama Local Models</span>
+        <span>Custom OpenAI-Compatible</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="section">
+    <div class="container center">
+      <h2 data-i18n="startHeading">Start in 30 Seconds</h2>
+      <p class="sub" data-i18n="startSub">Zero vendor lock-in. Your API keys never leave your browser.</p>
+      <div class="steps">
+        <div data-i18n="step1">1. Install LingoKey on Chrome or Edge</div>
+        <div data-i18n="step2">2. Pick a provider preset & paste your API key</div>
+        <div data-i18n="step3">3. Press Alt+T for bilingual webpage translation</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© 2026 LingoKey Translator</span>
+      <a href="privacy.html" data-i18n="navPrivacy">Privacy Policy</a>
+    </div>
+  </footer>
+
+  <script>
+    const COPY = {
+      en: {
+        navFeatures: 'Features',
+        navProviders: 'Models',
+        navPrivacy: 'Privacy Policy',
+        pill: 'Chrome / Edge Manifest V3 · Zero-Proxy Privacy',
+        heroTitle: 'Translate the Web with Your Own LLM API',
+        heroDesc: 'Skip expensive monthly translation subscriptions. Connect OpenAI GPT-5, DeepSeek V4, Claude 5.5, Gemini 4, or local Ollama directly from your browser for streaming selection and immersive bilingual webpage translation.',
+        ctaInstall: 'Install Extension',
+        ctaFeatures: 'Explore Features',
+        featHeading: 'Why LingoKey?',
+        f1Title: 'Bring Your Own Key (BYOK)',
+        f1Desc: 'Save multiple provider profiles and switch in one click. Supports OpenAI-compatible APIs, Anthropic Claude, Google Gemini, local Ollama, and live model list fetching.',
+        f2Title: 'Immersive Bilingual Reading',
+        f2Desc: 'Toggle clean side-by-side paragraph translations on any webpage (Alt+T). Automatically skips code blocks and navigation bars with batched concurrent requests.',
+        f3Title: 'Streaming & Local LRU Cache',
+        f3Desc: 'Instant SSE streaming for selected text plus a built-in local LRU cache so repeated segments cost zero API tokens.',
+        provHeading: 'Up-to-Date Model Presets + Live Model Fetch',
+        startHeading: 'Start in 30 Seconds',
+        startSub: 'Zero vendor lock-in. Your API keys never leave your browser.',
+        step1: '1. Install LingoKey on Chrome or Edge',
+        step2: '2. Pick a provider preset & paste your API key',
+        step3: '3. Press Alt+T for bilingual webpage translation'
+      },
+      zh: {
+        navFeatures: '核心功能',
+        navProviders: '支持模型',
+        navPrivacy: '隐私政策',
+        pill: 'Chrome / Edge Manifest V3 · 零中转隐私架构',
+        heroTitle: '用你自己的大模型 API，打造最顺手的双语阅读体验',
+        heroDesc: '告别高昂的月度翻译订阅。直连 OpenAI GPT-5、DeepSeek V4、Claude 5.5、Gemini 4 或本地 Ollama，享受流式划词翻译与沉浸式双语网页对照。',
+        ctaInstall: '安装浏览器插件',
+        ctaFeatures: '查看功能特性',
+        featHeading: '为什么选择 LingoKey？',
+        f1Title: '完全自定义大模型 API (BYOK)',
+        f1Desc: '支持多套配置一键切换，兼容 OpenAI 协议、Claude、Gemini 与本地 Ollama，并支持一键在线拉取最新可用模型列表。',
+        f2Title: '沉浸式双语网页对照',
+        f2Desc: '按 Alt+T 一键开启双语排版，自动跳过代码块与导航栏，支持并发批量请求与多种柔和视觉样式。',
+        f3Title: '流式输出 & 本地智能缓存',
+        f3Desc: '划词即译，SSE 实时流式响应；内置本地 LRU 翻译缓存，重复段落零 Token 消耗。',
+        provHeading: '最新主流模型预设 + 一键拉取模型列表',
+        startHeading: '30 秒开始使用',
+        startSub: '无中转服务器，你的 API Key 仅保存在本地浏览器。',
+        step1: '1. 在 Chrome 或 Edge 安装 LingoKey',
+        step2: '2. 选择模型预设并填入你的 API Key',
+        step3: '3. 按 Alt+T 开始沉浸式双语阅读'
+      },
+      ja: {
+        navFeatures: '機能',
+        navProviders: '対応モデル',
+        navPrivacy: 'プライバシーポリシー',
+        pill: 'Chrome / Edge Manifest V3 · ゼロプロキシ設計',
+        heroTitle: '自分の LLM API で、Web をバイリンガル翻訳',
+        heroDesc: '高額な月額翻訳サブスクは不要。OpenAI GPT-5、DeepSeek V4、Claude 5.5、Gemini 4、ローカル Ollama に直接接続し、ストリーミング選択翻訳とバイリンガルページ翻訳を利用できます。',
+        ctaInstall: '拡張機能をインストール',
+        ctaFeatures: '機能を見る',
+        featHeading: 'LingoKey が選ばれる理由',
+        f1Title: '完全カスタム LLM API (BYOK)',
+        f1Desc: '複数のモデル設定を保存してワンクリック切替。OpenAI 互換・Claude・Gemini・Ollama に対応し、最新モデル一覧の自動取得も可能。',
+        f2Title: 'バイリンガル Web ページ翻訳',
+        f2Desc: 'Alt+T で記事を対訳表示。コードブロックやナビゲーションを自動除外し、バッチ並列リクエストで高速翻訳。',
+        f3Title: 'ストリーミング & ローカルキャッシュ',
+        f3Desc: 'SSE ストリーミングで即座に表示。内蔵 LRU キャッシュにより重複テキストのトークン消費をゼロに。',
+        provHeading: '最新モデルプリセット + モデル一覧自動取得',
+        startHeading: '30 秒でスタート',
+        startSub: 'API キーはブラウザ内にのみ保存され、外部サーバーを経由しません。',
+        step1: '1. Chrome / Edge に LingoKey を追加',
+        step2: '2. プリセットを選び API キーを入力',
+        step3: '3. Alt+T でバイリンガル翻訳を開始'
+      }
+    };
+
+    const select = document.getElementById('lang-switch');
+    function setLang(lang) {
+      const dict = COPY[lang] || COPY.en;
+      document.documentElement.lang = lang;
+      select.value = lang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
+      });
+    }
+    const navLang = (navigator.language || 'en').toLowerCase();
+    const initial = navLang.startsWith('zh') ? 'zh' : navLang.startsWith('ja') ? 'ja' : 'en';
+    setLang(initial);
+    select.addEventListener('change', () => setLang(select.value));
+  </script>
+</body>
+</html>

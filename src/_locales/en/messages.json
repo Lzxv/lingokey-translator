@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "LingoKey - AI LLM Translator (BYOK)"
+  },
+  "extShortName": {
+    "message": "LingoKey"
+  },
+  "extDescription": {
+    "message": "Privacy-first bilingual webpage & selection translator powered by your own LLM API (OpenAI, DeepSeek, Claude, Gemini, Ollama)."
+  },
+  "cmdTogglePage": {
+    "message": "Toggle immersive bilingual page translation"
+  },
+  "cmdTranslateSelection": {
+    "message": "Translate selected text"
+  }
+}

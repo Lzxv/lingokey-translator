@@ -1,0 +1,39 @@
+name: Release Extension
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build & pack extension zip
+        run: npm run pack
+
+      - name: Verify zip artifact
+        run: ls -la lingokey-*.zip
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ZIP_FILE=$(ls lingokey-*.zip | head -n 1)
+          gh release create "${GITHUB_REF_NAME}" "$ZIP_FILE" \
+            --title "LingoKey ${GITHUB_REF_NAME}" \
+            --generate-notes
