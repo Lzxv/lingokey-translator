@@ -1,4 +1,6 @@
 import { LRUCache, makeCacheKey } from '../shared/cache.js';
+import { PROVIDER_PRESETS } from '../shared/constants.js';
+import { translateWithFreeEngine } from '../shared/free-engines.js';
 import { resolveUiLang, t } from '../shared/i18n.js';
 import {
   completeTranslation,
@@ -17,7 +19,7 @@ import {
   saveCacheEntries
 } from '../shared/storage.js';
 
-const cache = new LRUCache(600);
+const cache = new LRUCache(800);
 let cacheHydrated = false;
 let cacheSaveTimer = null;
 
@@ -42,7 +44,10 @@ const CONTENT_I18N_KEYS = [
   'pageDone',
   'pageDonePartial',
   'hidePage',
-  'showPage'
+  'showPage',
+  'refineWithLlm',
+  'refiningWithLlm',
+  'refinedBadge'
 ];
 
 function buildContentStrings(uiLang) {
@@ -52,6 +57,14 @@ function buildContentStrings(uiLang) {
     strings[key] = t(key, lang);
   }
   return strings;
+}
+
+function profileHasKeyOrLocal(profile) {
+  if (!profile) return false;
+  if (profile.apiKey?.trim()) return true;
+  const preset = PROVIDER_PRESETS.find((p) => p.id === profile.presetId);
+  if (preset && !preset.requiresKey) return true;
+  return profile.apiType === 'openai' && /localhost|127\.0\.0\.1/.test(profile.baseUrl || '');
 }
 
 async function ensureCacheReady() {
@@ -140,51 +153,86 @@ chrome.runtime.onConnect.addListener((port) => {
       const targetLang = msg.targetLang || settings.targetLang;
       const style = msg.style || settings.style;
 
+      // Determine engine: explicit msg.engine > settings.selectionEngine > 'llm'
+      let engine = msg.engine || settings.selectionEngine || 'llm';
+      let fallbackUsed = false;
+      if (engine === 'llm' && !msg.forceLlm && !profileHasKeyOrLocal(profile)) {
+        engine = 'microsoft-free';
+        fallbackUsed = true;
+      }
+
+      const isFree = engine === 'microsoft-free' || engine === 'google-free' || engine === 'chrome-builtin';
+      const effectiveEngine = engine === 'chrome-builtin' ? 'microsoft-free' : engine;
+
       const cacheKey = makeCacheKey({
         text,
         targetLang,
-        style,
-        model: profile.model,
-        apiType: profile.apiType
+        style: isFree ? 'free' : style,
+        model: isFree ? effectiveEngine : profile.model,
+        apiType: isFree ? effectiveEngine : profile.apiType
       });
 
       if (settings.enableCache && !msg.bypassCache) {
         const hit = cache.get(cacheKey);
         if (hit) {
           port.postMessage({ type: 'chunk', delta: hit });
-          port.postMessage({ type: 'done', text: hit, cached: true, model: profile.model });
+          port.postMessage({
+            type: 'done',
+            text: hit,
+            cached: true,
+            model: isFree
+              ? `${effectiveEngine === 'google-free' ? 'Google Free' : 'Microsoft Free'}${fallbackUsed ? ' (Auto)' : ''}`
+              : profile.model
+          });
           recordStats({ chars: text.length, cached: true }).catch(() => {});
           return;
         }
       }
 
-      const prompt = buildSinglePrompt({
-        text,
-        sourceLang,
-        targetLang,
-        style,
-        customSystemPrompt: settings.customSystemPrompt
-      });
-
-      const full = await streamTranslation(
-        profile,
-        prompt,
-        (delta) => {
-          try {
-            port.postMessage({ type: 'chunk', delta });
-          } catch {
-            controller.abort();
-          }
-        },
-        { signal: controller.signal }
-      );
+      let full = '';
+      if (isFree) {
+        const [translated] = await translateWithFreeEngine(effectiveEngine, [text], {
+          sourceLang,
+          targetLang,
+          signal: controller.signal
+        });
+        full = (translated || '').trim();
+        if (full) port.postMessage({ type: 'chunk', delta: full });
+      } else {
+        const prompt = buildSinglePrompt({
+          text,
+          sourceLang,
+          targetLang,
+          style,
+          customSystemPrompt: settings.customSystemPrompt
+        });
+        full = await streamTranslation(
+          profile,
+          prompt,
+          (delta) => {
+            try {
+              port.postMessage({ type: 'chunk', delta });
+            } catch {
+              controller.abort();
+            }
+          },
+          { signal: controller.signal }
+        );
+      }
 
       if (settings.enableCache && full) {
         cache.set(cacheKey, full);
         scheduleCachePersist();
       }
       recordStats({ chars: text.length, cached: false }).catch(() => {});
-      port.postMessage({ type: 'done', text: full, cached: false, model: profile.model });
+      port.postMessage({
+        type: 'done',
+        text: full,
+        cached: false,
+        model: isFree
+          ? `${effectiveEngine === 'google-free' ? 'Google Free' : 'Microsoft Free'}${fallbackUsed ? ' (Auto)' : ''}`
+          : profile.model
+      });
     } catch (err) {
       if (err?.name === 'AbortError') return;
       try {
@@ -208,6 +256,13 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         const targetLang = msg.targetLang || settings.targetLang;
         const style = msg.style || settings.style;
 
+        let engine = msg.engine || settings.pageEngine || 'microsoft-free';
+        if (engine === 'chrome-builtin') engine = 'microsoft-free';
+        if (engine === 'llm' && !msg.forceLlm && !profileHasKeyOrLocal(profile)) {
+          engine = 'microsoft-free';
+        }
+        const isFree = engine === 'microsoft-free' || engine === 'google-free';
+
         const results = new Array(texts.length).fill('');
         const uncachedIndices = [];
         const uncachedTexts = [];
@@ -219,11 +274,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
           const key = makeCacheKey({
             text: clean,
             targetLang,
-            style,
-            model: profile.model,
-            apiType: profile.apiType
+            style: isFree ? 'free' : style,
+            model: isFree ? engine : profile.model,
+            apiType: isFree ? engine : profile.apiType
           });
-          if (settings.enableCache) {
+          if (settings.enableCache && !msg.bypassCache) {
             const hit = cache.get(key);
             if (hit) {
               results[i] = hit;
@@ -237,7 +292,12 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 
         if (uncachedTexts.length > 0) {
           let translatedList;
-          if (uncachedTexts.length === 1) {
+          if (isFree) {
+            translatedList = await translateWithFreeEngine(engine, uncachedTexts, {
+              sourceLang,
+              targetLang
+            });
+          } else if (uncachedTexts.length === 1) {
             const prompt = buildSinglePrompt({
               text: uncachedTexts[0],
               sourceLang,
@@ -268,9 +328,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
               const key = makeCacheKey({
                 text: uncachedTexts[idx],
                 targetLang,
-                style,
-                model: profile.model,
-                apiType: profile.apiType
+                style: isFree ? 'free' : style,
+                model: isFree ? engine : profile.model,
+                apiType: isFree ? engine : profile.apiType
               });
               cache.set(key, tr);
             }
@@ -283,7 +343,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
           recordStats({ chars: 0, cached: true, count: cacheHitCount }).catch(() => {});
         }
 
-        sendResponse({ ok: true, translations: results });
+        sendResponse({ ok: true, translations: results, engineUsed: engine });
         return;
       }
 

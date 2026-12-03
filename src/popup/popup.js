@@ -1,4 +1,4 @@
-import { LANGUAGES, PROVIDER_PRESETS, TRANSLATION_STYLES } from '../shared/constants.js';
+import { FREE_ENGINES, LANGUAGES, PROVIDER_PRESETS, TRANSLATION_STYLES } from '../shared/constants.js';
 import { applyI18n, resolveUiLang, t } from '../shared/i18n.js';
 import { getActiveProfile, getSettings, saveSettings } from '../shared/storage.js';
 
@@ -9,6 +9,7 @@ const els = {
   apiWarning: document.getElementById('api-warning'),
   btnPageTranslate: document.getElementById('btn-page-translate'),
   pageBtnLabel: document.getElementById('page-btn-label'),
+  selectPageEngine: document.getElementById('select-page-engine'),
   selectProfile: document.getElementById('select-profile'),
   selectTarget: document.getElementById('select-target'),
   selectStyle: document.getElementById('select-style'),
@@ -45,10 +46,16 @@ function updateWarningBanner() {
   const requiresKey = preset
     ? preset.requiresKey
     : active.apiType !== 'openai' || !active.baseUrl.includes('localhost');
-  els.apiWarning.hidden = !(requiresKey && !active.apiKey?.trim());
+  const usesLlmForPage = settings.pageEngine === 'llm';
+  els.apiWarning.hidden = !(usesLlmForPage && requiresKey && !active.apiKey?.trim());
 }
 
 function renderDropdowns() {
+  els.selectPageEngine.innerHTML = FREE_ENGINES.map(
+    (e) => `<option value="${e.id}">${escapeHtml(t(e.labelKey, uiLang))}</option>`
+  ).join('');
+  els.selectPageEngine.value = settings.pageEngine || 'microsoft-free';
+
   els.selectProfile.innerHTML = settings.profiles
     .map((p) => `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.model)})</option>`)
     .join('');
@@ -162,6 +169,12 @@ async function init() {
     openOptions();
   });
   els.btnGotoKey.addEventListener('click', openOptions);
+
+  els.selectPageEngine.addEventListener('change', async () => {
+    settings.pageEngine = els.selectPageEngine.value;
+    await saveSettings(settings);
+    updateWarningBanner();
+  });
 
   els.selectProfile.addEventListener('change', async () => {
     settings.activeProfileId = els.selectProfile.value;

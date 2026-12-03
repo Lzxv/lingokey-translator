@@ -35,7 +35,10 @@
     pageDone: 'Translated {total} blocks',
     pageDonePartial: 'Done (some errors: {error})',
     hidePage: 'Hide Translations',
-    showPage: 'Show Translations'
+    showPage: 'Show Translations',
+    refineWithLlm: 'Refine with LLM',
+    refiningWithLlm: 'Refining with AI...',
+    refinedBadge: 'AI'
   };
   let pageState = 'idle';
   let pageAbortToken = 0;
@@ -515,6 +518,82 @@
     });
   }
 
+  function attachRefineButton(holder, sourceText) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'lingokey-refine-btn';
+    btn.title = ui.refineWithLlm;
+    btn.textContent = '✨';
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      btn.disabled = true;
+      btn.textContent = '...';
+      const textNode = holder.querySelector('.lingokey-tr-text');
+      const prevText = textNode ? textNode.textContent : holder.textContent;
+      if (textNode) textNode.textContent = ui.refiningWithLlm;
+
+      const port = chrome.runtime.connect({ name: 'lingokey-stream' });
+      let acc = '';
+      port.onMessage.addListener((msg) => {
+        if (msg.type === 'chunk') {
+          acc += msg.delta;
+          if (textNode) textNode.textContent = acc;
+        } else if (msg.type === 'done') {
+          if (textNode) textNode.textContent = msg.text || acc;
+          btn.remove();
+          const badge = document.createElement('span');
+          badge.className = 'lingokey-ai-badge';
+          badge.textContent = `✨ ${ui.refinedBadge}`;
+          holder.appendChild(badge);
+          try { port.disconnect(); } catch {}
+        } else if (msg.type === 'error') {
+          if (textNode) textNode.textContent = prevText;
+          btn.disabled = false;
+          btn.textContent = '✨';
+          showToast(msg.error, { duration: 3500 });
+          try { port.disconnect(); } catch {}
+        }
+      });
+      port.postMessage({
+        action: 'translate_stream',
+        text: sourceText,
+        engine: 'llm',
+        forceLlm: true,
+        bypassCache: true
+      });
+    });
+    holder.appendChild(btn);
+  }
+
+  async function tryChromeBuiltinTranslator(targetLang) {
+    try {
+      const api = globalThis.Translator || window.Translator;
+      if (!api || typeof api.create !== 'function') return null;
+      const srcLang = (document.documentElement.lang || 'en').split('-')[0] || 'en';
+      const tgt = targetLang || 'zh-CN';
+      if (srcLang.toLowerCase() === tgt.split('-')[0].toLowerCase()) return null;
+      if (typeof api.availability === 'function') {
+        const status = await api.availability({ sourceLanguage: srcLang, targetLanguage: tgt });
+        if (status === 'unavailable') return null;
+      }
+      return await api.create({ sourceLanguage: srcLang, targetLanguage: tgt });
+    } catch {
+      return null;
+    }
+  }
+
+  function renderTranslatedHolder(holder, sourceText, translatedText, usedFreeEngine) {
+    holder.innerHTML = '';
+    const span = document.createElement('span');
+    span.className = 'lingokey-tr-text';
+    span.textContent = translatedText;
+    holder.appendChild(span);
+    if (usedFreeEngine) {
+      attachRefineButton(holder, sourceText);
+    }
+  }
+
   async function togglePageTranslation() {
     const settings = await fetchSettings();
 
@@ -547,6 +626,7 @@
 
     const styleClass = `lingokey-style-${settings?.bilingualStyle || 'subtle'}`;
     const concurrency = Math.max(1, Math.min(6, Number(settings?.concurrency) || 3));
+    const pageEngine = settings?.pageEngine || 'microsoft-free';
     const token = ++pageAbortToken;
     pageState = 'translating';
 
@@ -558,6 +638,12 @@
       el.appendChild(holder);
       return holder;
     });
+
+    // Try Chrome built-in on-device Translator API if selected
+    let builtinTranslator = null;
+    if (pageEngine === 'chrome-builtin') {
+      builtinTranslator = await tryChromeBuiltinTranslator(settings?.targetLang || 'zh-CN');
+    }
 
     const batches = createBatches(blocks);
     let completedBlocks = 0;
@@ -575,27 +661,47 @@
           .slice(0, batchIdx)
           .reduce((acc, b) => acc + b.length, 0);
 
-        const res = await new Promise((resolve) => {
-          chrome.runtime.sendMessage(
-            { action: 'translate_batch', texts: batch.map((b) => b.text) },
-            (response) => {
-              if (chrome.runtime.lastError) {
-                resolve({ ok: false, error: chrome.runtime.lastError.message });
-              } else {
-                resolve(response || { ok: false, error: 'No response' });
-              }
+        let res;
+        if (builtinTranslator) {
+          try {
+            const translations = [];
+            for (const b of batch) {
+              translations.push(await builtinTranslator.translate(b.text));
             }
-          );
-        });
+            res = { ok: true, translations, engineUsed: 'chrome-builtin' };
+          } catch {
+            // Fall back to background worker (microsoft-free)
+            res = await new Promise((resolve) => {
+              chrome.runtime.sendMessage(
+                { action: 'translate_batch', texts: batch.map((b) => b.text), engine: 'microsoft-free' },
+                (response) => resolve(response || { ok: false, error: 'No response' })
+              );
+            });
+          }
+        } else {
+          res = await new Promise((resolve) => {
+            chrome.runtime.sendMessage(
+              { action: 'translate_batch', texts: batch.map((b) => b.text), engine: pageEngine },
+              (response) => {
+                if (chrome.runtime.lastError) {
+                  resolve({ ok: false, error: chrome.runtime.lastError.message });
+                } else {
+                  resolve(response || { ok: false, error: 'No response' });
+                }
+              }
+            );
+          });
+        }
 
         if (token !== pageAbortToken) return;
 
+        const usedFree = res.engineUsed !== 'llm';
         if (res.ok && Array.isArray(res.translations)) {
-          batch.forEach((_, i) => {
+          batch.forEach((b, i) => {
             const holder = placeholders[startOffset + i];
             const translated = res.translations[i];
             if (translated) {
-              holder.textContent = translated;
+              renderTranslatedHolder(holder, b.text, translated, usedFree);
             } else {
               holder.remove();
             }

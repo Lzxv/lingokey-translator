@@ -36,4 +36,4 @@ jobs:
           ZIP_FILE=$(ls lingokey-*.zip | head -n 1)
           gh release create "${GITHUB_REF_NAME}" "$ZIP_FILE" \
             --title "LingoKey ${GITHUB_REF_NAME}" \
-            --generate-notes
+            --notes-from-tag

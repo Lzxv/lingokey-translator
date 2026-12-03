@@ -1,13 +1,56 @@
+export const FREE_ENGINES = [
+  { id: 'microsoft-free', labelKey: 'engineMsFree' },
+  { id: 'google-free', labelKey: 'engineGoogleFree' },
+  { id: 'chrome-builtin', labelKey: 'engineChromeBuiltin' },
+  { id: 'llm', labelKey: 'engineLlm' }
+];
+
 export const PROVIDER_PRESETS = [
   {
-    id: 'openai',
-    name: 'OpenAI',
+    id: 'groq',
+    name: 'Groq (Free Tier)',
     apiType: 'openai',
-    baseUrl: 'https://api.openai.com/v1',
-    defaultModel: 'gpt-5-mini',
-    models: ['gpt-5-mini', 'gpt-5-nano', 'gpt-5', 'gpt-4.1-mini', 'gpt-4.1'],
+    baseUrl: 'https://api.groq.com/openai/v1',
+    defaultModel: 'llama-3.3-70b-versatile',
+    models: ['llama-3.3-70b-versatile', 'qwen/qwen3-32b', 'llama-3.1-8b-instant'],
     requiresKey: true,
-    docUrl: 'https://platform.openai.com/api-keys'
+    docUrl: 'https://console.groq.com/keys'
+  },
+  {
+    id: 'cerebras',
+    name: 'Cerebras (Free Tier)',
+    apiType: 'openai',
+    baseUrl: 'https://api.cerebras.ai/v1',
+    defaultModel: 'qwen-3-32b',
+    models: ['qwen-3-32b', 'llama-3.3-70b', 'llama3.1-8b'],
+    requiresKey: true,
+    docUrl: 'https://cloud.cerebras.ai'
+  },
+  {
+    id: 'gemini',
+    name: 'Google Gemini (Free Tier)',
+    apiType: 'gemini',
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+    defaultModel: 'gemini-3.8-flash',
+    models: ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon'],
+    requiresKey: true,
+    docUrl: 'https://aistudio.google.com/apikey'
+  },
+  {
+    id: 'openrouter',
+    name: 'OpenRouter (Free / Paid)',
+    apiType: 'openai',
+    baseUrl: 'https://openrouter.ai/api/v1',
+    defaultModel: 'google/gemini-3.8-flash:free',
+    models: [
+      'google/gemini-3.8-flash:free',
+      'deepseek/deepseek-flash:free',
+      'qwen/qwen3-32b:free',
+      'openai/gpt-5-mini',
+      'anthropic/claude-haiku-5-5'
+    ],
+    requiresKey: true,
+    docUrl: 'https://openrouter.ai/keys'
   },
   {
     id: 'deepseek',
@@ -20,6 +63,16 @@ export const PROVIDER_PRESETS = [
     docUrl: 'https://platform.deepseek.com/api_keys'
   },
   {
+    id: 'openai',
+    name: 'OpenAI',
+    apiType: 'openai',
+    baseUrl: 'https://api.openai.com/v1',
+    defaultModel: 'gpt-5-mini',
+    models: ['gpt-5-mini', 'gpt-5-nano', 'gpt-5', 'gpt-4.1-mini', 'gpt-4.1'],
+    requiresKey: true,
+    docUrl: 'https://platform.openai.com/api-keys'
+  },
+  {
     id: 'anthropic',
     name: 'Anthropic Claude',
     apiType: 'anthropic',
@@ -30,43 +83,18 @@ export const PROVIDER_PRESETS = [
     docUrl: 'https://console.anthropic.com/settings/keys'
   },
   {
-    id: 'gemini',
-    name: 'Google Gemini',
-    apiType: 'gemini',
-    baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
-    defaultModel: 'gemini-3.8-flash',
-    models: ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-3.5-flash-lite'],
-    requiresKey: true,
-    docUrl: 'https://aistudio.google.com/apikey'
-  },
-  {
-    id: 'openrouter',
-    name: 'OpenRouter',
-    apiType: 'openai',
-    baseUrl: 'https://openrouter.ai/api/v1',
-    defaultModel: 'google/gemini-3.8-flash',
-    models: [
-      'google/gemini-3.8-flash',
-      'openai/gpt-5-mini',
-      'deepseek/deepseek-flash',
-      'anthropic/claude-haiku-5-5'
-    ],
-    requiresKey: true,
-    docUrl: 'https://openrouter.ai/keys'
-  },
-  {
     id: 'siliconflow',
     name: 'SiliconFlow',
     apiType: 'openai',
     baseUrl: 'https://api.siliconflow.cn/v1',
-    defaultModel: 'Qwen/Qwen3-32B',
-    models: ['Qwen/Qwen3-32B', 'Qwen/Qwen3-8B', 'deepseek-ai/DeepSeek-V4-Flash'],
+    defaultModel: 'Qwen/Qwen3-8B',
+    models: ['Qwen/Qwen3-8B', 'Qwen/Qwen3-32B', 'deepseek-ai/DeepSeek-V4-Flash'],
     requiresKey: true,
     docUrl: 'https://cloud.siliconflow.cn/account/ak'
   },
   {
     id: 'ollama',
-    name: 'Ollama (Local)',
+    name: 'Ollama (Local Free)',
     apiType: 'openai',
     baseUrl: 'http://localhost:11434/v1',
     defaultModel: 'qwen3:8b',
@@ -136,16 +164,18 @@ export const TRANSLATION_STYLES = [
 
 export const DEFAULT_SETTINGS = {
   uiLang: 'auto',
+  pageEngine: 'microsoft-free', // 'microsoft-free' | 'google-free' | 'chrome-builtin' | 'llm'
+  selectionEngine: 'llm', // 'llm' | 'microsoft-free' | 'google-free' | 'chrome-builtin'
   activeProfileId: 'profile-default',
   profiles: [
     {
       id: 'profile-default',
-      name: 'OpenAI (Default)',
-      presetId: 'openai',
-      apiType: 'openai',
-      baseUrl: 'https://api.openai.com/v1',
+      name: 'Gemini Flash (Free Tier)',
+      presetId: 'gemini',
+      apiType: 'gemini',
+      baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
       apiKey: '',
-      model: 'gpt-5-mini',
+      model: 'gemini-3.8-flash',
       temperature: 0.2,
       customHeaders: ''
     }

@@ -1,4 +1,4 @@
-import { LANGUAGES, PROVIDER_PRESETS, TRANSLATION_STYLES, UI_LANGUAGES } from '../shared/constants.js';
+import { FREE_ENGINES, LANGUAGES, PROVIDER_PRESETS, TRANSLATION_STYLES, UI_LANGUAGES } from '../shared/constants.js';
 import { applyI18n, resolveUiLang, t } from '../shared/i18n.js';
 import { getSettings, saveSettings } from '../shared/storage.js';
 
@@ -15,6 +15,7 @@ const els = {
   pApiKey: document.getElementById('p-api-key'),
   keyHint: document.getElementById('key-hint'),
   pModel: document.getElementById('p-model'),
+  pModelPicker: document.getElementById('p-model-picker'),
   modelSuggestions: document.getElementById('model-suggestions'),
   btnFetchModels: document.getElementById('btn-fetch-models'),
   fetchModelsStatus: document.getElementById('fetch-models-status'),
@@ -28,6 +29,8 @@ const els = {
   btnTest: document.getElementById('btn-test'),
   testResult: document.getElementById('test-result'),
 
+  prefPageEngine: document.getElementById('pref-page-engine'),
+  prefSelectionEngine: document.getElementById('pref-selection-engine'),
   prefUiLang: document.getElementById('pref-ui-lang'),
   prefSource: document.getElementById('pref-source'),
   prefTarget: document.getElementById('pref-target'),
@@ -123,6 +126,32 @@ function updateModelSuggestions(models = []) {
   els.modelSuggestions.innerHTML = models
     .map((m) => `<option value="${escapeHtml(m)}"></option>`)
     .join('');
+
+  if (!models || models.length === 0) {
+    els.pModelPicker.hidden = true;
+    els.pModelPicker.innerHTML = '';
+    return;
+  }
+
+  const current = els.pModel.value.trim();
+  const placeholder =
+    uiLang === 'zh-CN'
+      ? `-- 从列表选择模型（共 ${models.length} 个）--`
+      : uiLang === 'zh-TW'
+      ? `-- 從列表選擇模型（共 ${models.length} 個）--`
+      : uiLang === 'ja'
+      ? `-- モデルを選択（全 ${models.length} 件）--`
+      : `-- Pick a model (${models.length} available) --`;
+
+  els.pModelPicker.innerHTML =
+    `<option value="">${escapeHtml(placeholder)}</option>` +
+    models
+      .map(
+        (m) =>
+          `<option value="${escapeHtml(m)}"${m === current ? ' selected' : ''}>${escapeHtml(m)}</option>`
+      )
+      .join('');
+  els.pModelPicker.hidden = false;
 }
 
 function loadProfileIntoEditor(profile) {
@@ -161,6 +190,14 @@ function readProfileFromEditor() {
 }
 
 function renderPrefs() {
+  const engineOpts = FREE_ENGINES.map(
+    (e) => `<option value="${e.id}">${escapeHtml(t(e.labelKey, uiLang))}</option>`
+  ).join('');
+  els.prefPageEngine.innerHTML = engineOpts;
+  els.prefPageEngine.value = settings.pageEngine || 'microsoft-free';
+  els.prefSelectionEngine.innerHTML = engineOpts;
+  els.prefSelectionEngine.value = settings.selectionEngine || 'llm';
+
   els.prefUiLang.innerHTML = UI_LANGUAGES.map(
     (l) => `<option value="${l.code}">${l.label}</option>`
   ).join('');
@@ -230,6 +267,12 @@ async function init() {
     els.btnToggleKey.textContent = hidden ? t('hide', uiLang) : t('show', uiLang);
   });
 
+  els.pModelPicker.addEventListener('change', () => {
+    if (els.pModelPicker.value) {
+      els.pModel.value = els.pModelPicker.value;
+    }
+  });
+
   els.btnFetchModels.addEventListener('click', () => {
     const draft = readProfileFromEditor();
     els.btnFetchModels.disabled = true;
@@ -249,7 +292,9 @@ async function init() {
       els.fetchModelsStatus.textContent = t('fetchedModelsOk', uiLang, {
         count: (res.models || []).length
       });
-      els.pModel.focus();
+      if ((res.models || []).length > 0) {
+        els.pModelPicker.focus();
+      }
     });
   });
 
@@ -320,6 +365,8 @@ async function init() {
   });
 
   els.btnSavePrefs.addEventListener('click', async () => {
+    settings.pageEngine = els.prefPageEngine.value;
+    settings.selectionEngine = els.prefSelectionEngine.value;
     settings.uiLang = els.prefUiLang.value;
     settings.sourceLang = els.prefSource.value;
     settings.targetLang = els.prefTarget.value;

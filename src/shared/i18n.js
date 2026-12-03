@@ -117,7 +117,17 @@ const DICT = {
     pageDone: 'Translated {total} blocks',
     pageDonePartial: 'Done (some errors: {error})',
     menuTranslateSelection: 'Translate selection with LingoKey',
-    menuTogglePage: 'LingoKey: Toggle Bilingual Page Translate'
+    menuTogglePage: 'LingoKey: Toggle Bilingual Page Translate',
+    engineMsFree: 'Microsoft Translate (Free)',
+    engineGoogleFree: 'Google Translate (Free)',
+    engineChromeBuiltin: 'Chrome Built-in AI (Offline Free)',
+    engineLlm: 'Custom LLM API',
+    pageEngine: 'Page Engine (Free / LLM)',
+    selectionEngine: 'Selection & Quick Engine',
+    refineWithLlm: 'Refine with LLM',
+    refiningWithLlm: 'Refining with AI...',
+    refinedBadge: 'AI',
+    freeModeHint: 'Zero-cost mode active (LLM optional for ✨ refine)'
   },
 
   'zh-CN': {
@@ -236,7 +246,17 @@ const DICT = {
     pageDone: '双语翻译完成，共 {total} 段',
     pageDonePartial: '翻译完成（部分失败: {error}）',
     menuTranslateSelection: '使用 LingoKey 翻译选中文本',
-    menuTogglePage: 'LingoKey：开启/关闭双语网页翻译'
+    menuTogglePage: 'LingoKey：开启/关闭双语网页翻译',
+    engineMsFree: '微软免费翻译（0 成本 · 推荐）',
+    engineGoogleFree: 'Google 免费翻译（0 成本）',
+    engineChromeBuiltin: 'Chrome 端侧离线 AI（0 成本）',
+    engineLlm: '自定义大模型 API',
+    pageEngine: '整页双语引擎',
+    selectionEngine: '划词与精翻引擎',
+    refineWithLlm: '用大模型精翻此段',
+    refiningWithLlm: '大模型精翻中...',
+    refinedBadge: 'AI 精翻',
+    freeModeHint: '当前整页 0 成本运行，悬停译文可点 ✨ 用大模型精翻'
   },
 
   'zh-TW': {
@@ -355,7 +375,17 @@ const DICT = {
     pageDone: '雙語翻譯完成，共 {total} 段',
     pageDonePartial: '翻譯完成（部分失敗: {error}）',
     menuTranslateSelection: '使用 LingoKey 翻譯選取文字',
-    menuTogglePage: 'LingoKey：開啟/關閉雙語網頁翻譯'
+    menuTogglePage: 'LingoKey：開啟/關閉雙語網頁翻譯',
+    engineMsFree: '微軟免費翻譯（0 成本 · 推薦）',
+    engineGoogleFree: 'Google 免費翻譯（0 成本）',
+    engineChromeBuiltin: 'Chrome 端側離線 AI（0 成本）',
+    engineLlm: '自訂大模型 API',
+    pageEngine: '整頁雙語引擎',
+    selectionEngine: '選詞與精翻引擎',
+    refineWithLlm: '用大模型精翻此段',
+    refiningWithLlm: '大模型精翻中...',
+    refinedBadge: 'AI 精翻',
+    freeModeHint: '目前整頁 0 成本運行，懸停譯文可點 ✨ 用大模型精翻'
   },
 
   ja: {
@@ -474,7 +504,17 @@ const DICT = {
     pageDone: '翻訳完了（全 {total} 段落）',
     pageDonePartial: '完了（一部エラー: {error}）',
     menuTranslateSelection: 'LingoKey で選択テキストを翻訳',
-    menuTogglePage: 'LingoKey：ページ全体のバイリンガル翻訳を切替'
+    menuTogglePage: 'LingoKey：ページ全体のバイリンガル翻訳を切替',
+    engineMsFree: 'Microsoft 翻訳（無料・推奨）',
+    engineGoogleFree: 'Google 翻訳（無料）',
+    engineChromeBuiltin: 'Chrome 端末内 AI（無料・オフライン）',
+    engineLlm: 'カスタム LLM API',
+    pageEngine: 'ページ翻訳エンジン',
+    selectionEngine: '選択＆精訳エンジン',
+    refineWithLlm: 'LLM で高精度に再翻訳',
+    refiningWithLlm: 'AI で再翻訳中...',
+    refinedBadge: 'AI',
+    freeModeHint: 'ページ翻訳は無料モードで稼働中（✨ で LLM 再翻訳可能）'
   }
 };
 

@@ -10,11 +10,14 @@ Use your own API keys with OpenAI, DeepSeek, Anthropic Claude, Google Gemini, Op
 
 ## Features
 
+- **Zero-Cost Free Engines + Hybrid Dual-Engine Mode**:
+  - Built-in **Microsoft Free** (batch), **Google Free**, and **Chrome/Edge On-Device `Translator` API** — works out of the box with zero API cost.
+  - Pair a free engine for full-page bilingual reading with your own LLM for selection translation, or click the hover **`✨`** button on any translated paragraph to refine it on demand with your LLM.
 - **Multi-Provider BYOK Support**:
-  - OpenAI-compatible APIs (OpenAI, DeepSeek, OpenRouter, SiliconFlow, local Ollama, custom gateways)
+  - OpenAI-compatible APIs (Groq Free Tier, Cerebras Free Tier, OpenRouter Free/Paid, DeepSeek, OpenAI, SiliconFlow, local Ollama, custom gateways)
   - Anthropic Claude native `/v1/messages` API
-  - Google Gemini native `generateContent` / `streamGenerateContent` API
-- **Up-to-Date Model Presets + Live Model Fetch**: Built-in presets (`gpt-5-mini`, `deepseek-flash`, `claude-haiku-5-5`, `gemini-3.8-flash`, etc.) plus a one-click **Fetch Models** button to sync available models directly from your provider.
+  - Google Gemini (Free Tier & Pro) native `generateContent` / `streamGenerateContent` API
+- **Up-to-Date Model Presets + Live Model Fetch Picker**: Built-in presets (`gemini-3.8-flash`, `llama-3.3-70b-versatile`, `deepseek-flash`, `gpt-5-mini`, `claude-haiku-5-5`, etc.) plus one-click **Fetch Models** with an instant dropdown selector.
 - **Multiple Saved Profiles**: Save multiple providers/models and switch in one click from the popup, with built-in connection latency testing.
 - **Three Translation Modes**:
   - **Streaming Selection Translate (`Alt+Q`)**: Floating trigger icon + Shadow DOM isolated card with real-time SSE streaming.
@@ -66,8 +69,11 @@ All API keys, provider profiles, preferences, and translation caches are stored 
 
 ### 核心特性
 
-- **多模型协议原生支持**：OpenAI 兼容接口（OpenAI、DeepSeek、OpenRouter、硅基流动、Ollama 本地模型及任意兼容中转）、Anthropic Claude 与 Google Gemini。
-- **最新模型预设 + 一键拉取模型列表**：内置主流模型预设，并支持直接从服务商 `/models` 接口拉取最新可用模型。
+- **零成本免费引擎 + 双引擎混合精翻**：
+  - 内置 **微软免费批量翻译**、**Google 免费翻译** 与 **Chrome/Edge 端侧离线 `Translator` API**，不填 API Key 也能开箱即用。
+  - 支持「整页默认 0 成本免费翻译 + 划词走大模型」，悬停在免费译文段落上可点击 **`✨`** 单独调用大模型精翻。
+- **多模型协议原生支持 & 免费额度预设**：支持 Groq / Cerebras / Gemini 免费层、OpenRouter `:free` 免费模型、DeepSeek、OpenAI、Anthropic Claude、硅基流动、本地 Ollama 及任意自定义兼容接口。
+- **最新模型预设 + 一键拉取下拉选择**：内置最新主流模型预设，支持一键从服务商接口拉取全部可用模型并通过下拉框直接点选。
 - **多配置管理与连通性测试**：可保存多套模型配置在弹窗中一键切换，内置延迟诊断与自定义请求头。
 - **三种翻译体验**：
   - **划词流式翻译（`Alt+Q` / 右键菜单）**：Shadow DOM 隔离浮窗，SSE 实时流式输出。

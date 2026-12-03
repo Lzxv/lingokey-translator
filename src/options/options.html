@@ -76,6 +76,7 @@
                   <input id="p-model" type="text" list="model-suggestions" placeholder="gpt-5-mini / deepseek-flash / gemini-3.8-flash" />
                   <button id="btn-fetch-models" class="btn" type="button" data-i18n="fetchModels">Fetch Models</button>
                 </div>
+                <select id="p-model-picker" hidden></select>
                 <datalist id="model-suggestions"></datalist>
                 <small id="fetch-models-status" class="muted"></small>
               </label>
@@ -115,6 +116,14 @@
         </div>
 
         <div class="prefs-grid">
+          <label class="field">
+            <span data-i18n="pageEngine">Page Engine (Free / LLM)</span>
+            <select id="pref-page-engine"></select>
+          </label>
+          <label class="field">
+            <span data-i18n="selectionEngine">Selection & Quick Engine</span>
+            <select id="pref-selection-engine"></select>
+          </label>
           <label class="field">
             <span data-i18n="uiLanguage">Interface Language</span>
             <select id="pref-ui-lang"></select>

@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.0] - 2026-12-03
+
+### Added
+- **Zero-Cost Free Translation Engines**: Built-in support for Microsoft Free batch translation, Google Free translation, and Chrome/Edge on-device `Translator` API (with automatic fallback), enabling zero-config out-of-the-box translation.
+- **Hybrid Dual-Engine Mode + On-Demand `✨` LLM Refine**: Use free engines for full-page bilingual reading (0 token cost) and click the hover `✨` button on any paragraph to refine it on demand with your configured LLM.
+- **Free & Low-Cost LLM Presets**: Added Groq (Free Tier), Cerebras (Free Tier), Google Gemini Free Tier, and OpenRouter `:free` model presets alongside Ollama local models.
+
+### Fixed
+- **Interactive Model Picker Dropdown**: Added a dedicated model `<select>` picker right below the Model ID input after clicking **Fetch Models**, fixing native `<datalist>` filtering so all fetched models can be selected directly in one click.
+
 ## [1.0.0] - 2026-12-02
 
 ### Added
