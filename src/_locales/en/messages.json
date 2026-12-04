@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "LingoKey - AI LLM Translator (BYOK)"
+    "message": "TransMint - AI Bilingual Translator (BYOK)"
   },
   "extShortName": {
-    "message": "LingoKey"
+    "message": "TransMint"
   },
   "extDescription": {
-    "message": "Privacy-first bilingual webpage & selection translator powered by your own LLM API (OpenAI, DeepSeek, Claude, Gemini, Ollama)."
+    "message": "Lightweight, privacy-first bilingual webpage & selection translator with Chrome Built-in AI and your own LLM / DeepL API."
   },
   "cmdTogglePage": {
     "message": "Toggle immersive bilingual page translation"

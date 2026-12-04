@@ -1,4 +1,4 @@
-import { FREE_ENGINES, LANGUAGES, PROVIDER_PRESETS, TRANSLATION_STYLES } from '../shared/constants.js';
+import { LANGUAGES, PAGE_ENGINES, PROVIDER_PRESETS, TRANSLATION_STYLES } from '../shared/constants.js';
 import { applyI18n, resolveUiLang, t } from '../shared/i18n.js';
 import { getActiveProfile, getSettings, saveSettings } from '../shared/storage.js';
 
@@ -46,15 +46,17 @@ function updateWarningBanner() {
   const requiresKey = preset
     ? preset.requiresKey
     : active.apiType !== 'openai' || !active.baseUrl.includes('localhost');
-  const usesLlmForPage = settings.pageEngine === 'llm';
+  const usesLlmForPage = (settings.pageEngine || 'llm') === 'llm';
   els.apiWarning.hidden = !(usesLlmForPage && requiresKey && !active.apiKey?.trim());
 }
 
 function renderDropdowns() {
-  els.selectPageEngine.innerHTML = FREE_ENGINES.map(
+  els.selectPageEngine.innerHTML = PAGE_ENGINES.map(
     (e) => `<option value="${e.id}">${escapeHtml(t(e.labelKey, uiLang))}</option>`
   ).join('');
-  els.selectPageEngine.value = settings.pageEngine || 'microsoft-free';
+  els.selectPageEngine.value = PAGE_ENGINES.some((e) => e.id === settings.pageEngine)
+    ? settings.pageEngine
+    : 'llm';
 
   els.selectProfile.innerHTML = settings.profiles
     .map((p) => `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.model)})</option>`)
@@ -126,7 +128,7 @@ function runQuickTranslate() {
   els.outputMeta.textContent = t('generating', uiLang);
   els.quickStatus.textContent = t('requesting', uiLang);
 
-  const port = chrome.runtime.connect({ name: 'lingokey-stream' });
+  const port = chrome.runtime.connect({ name: 'transmint-stream' });
   streamPort = port;
 
   port.onMessage.addListener((msg) => {

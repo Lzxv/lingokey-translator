@@ -1,7 +1,7 @@
 {
-  "name": "lingokey-translator",
-  "version": "1.1.0",
-  "description": "LingoKey - Privacy-first BYOK LLM Browser Translation Extension (OpenAI, DeepSeek, Claude, Gemini, Ollama)",
+  "name": "transmint",
+  "version": "1.2.0",
+  "description": "TransMint - Privacy-first BYOK AI & Official Translator Extension (OpenAI, DeepSeek, Claude, Gemini, DeepL, Ollama, Chrome Built-in AI)",
   "type": "module",
   "scripts": {
     "icons": "node scripts/generate-icons.mjs",

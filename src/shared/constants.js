@@ -1,11 +1,19 @@
-export const FREE_ENGINES = [
-  { id: 'microsoft-free', labelKey: 'engineMsFree' },
-  { id: 'google-free', labelKey: 'engineGoogleFree' },
+export const PAGE_ENGINES = [
   { id: 'chrome-builtin', labelKey: 'engineChromeBuiltin' },
   { id: 'llm', labelKey: 'engineLlm' }
 ];
 
 export const PROVIDER_PRESETS = [
+  {
+    id: 'gemini',
+    name: 'Google Gemini (Free Tier)',
+    apiType: 'gemini',
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+    defaultModel: 'gemini-3.8-flash',
+    models: ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon'],
+    requiresKey: true,
+    docUrl: 'https://aistudio.google.com/apikey'
+  },
   {
     id: 'groq',
     name: 'Groq (Free Tier)',
@@ -27,14 +35,14 @@ export const PROVIDER_PRESETS = [
     docUrl: 'https://cloud.cerebras.ai'
   },
   {
-    id: 'gemini',
-    name: 'Google Gemini (Free Tier)',
-    apiType: 'gemini',
-    baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
-    defaultModel: 'gemini-3.8-flash',
-    models: ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon'],
+    id: 'deepl-free',
+    name: 'DeepL API Free (500k/mo)',
+    apiType: 'deepl',
+    baseUrl: 'https://api-free.deepl.com/v2',
+    defaultModel: 'deepl-free',
+    models: ['deepl-free', 'deepl-pro'],
     requiresKey: true,
-    docUrl: 'https://aistudio.google.com/apikey'
+    docUrl: 'https://www.deepl.com/pro-api'
   },
   {
     id: 'openrouter',
@@ -164,8 +172,8 @@ export const TRANSLATION_STYLES = [
 
 export const DEFAULT_SETTINGS = {
   uiLang: 'auto',
-  pageEngine: 'microsoft-free', // 'microsoft-free' | 'google-free' | 'chrome-builtin' | 'llm'
-  selectionEngine: 'llm', // 'llm' | 'microsoft-free' | 'google-free' | 'chrome-builtin'
+  pageEngine: 'llm', // 'chrome-builtin' | 'llm'
+  selectionEngine: 'llm', // 'llm' | 'chrome-builtin'
   activeProfileId: 'profile-default',
   profiles: [
     {

@@ -16,7 +16,7 @@
   let cachedSettings = null;
   let ui = {
     triggerIcon: 'T',
-    triggerTitle: 'Translate with LingoKey',
+    triggerTitle: 'Translate with TransMint',
     connecting: 'Connecting...',
     generating: 'Generating...',
     done: 'Done',
@@ -266,7 +266,7 @@
     cardEl.innerHTML = `
       <div class="lk-header">
         <div class="lk-brand">
-          <span>LingoKey</span>
+          <span>TransMint</span>
           <span class="lk-meta" id="lk-meta"></span>
         </div>
         <button class="lk-close" id="lk-close" title="${ui.close}">×</button>
@@ -386,7 +386,7 @@
     resultEl.textContent = '';
     statusEl.textContent = ui.generating;
 
-    const port = chrome.runtime.connect({ name: 'lingokey-stream' });
+    const port = chrome.runtime.connect({ name: 'transmint-stream' });
     currentPort = port;
 
     port.onMessage.addListener((msg) => {
@@ -533,7 +533,7 @@
       const prevText = textNode ? textNode.textContent : holder.textContent;
       if (textNode) textNode.textContent = ui.refiningWithLlm;
 
-      const port = chrome.runtime.connect({ name: 'lingokey-stream' });
+      const port = chrome.runtime.connect({ name: 'transmint-stream' });
       let acc = '';
       port.onMessage.addListener((msg) => {
         if (msg.type === 'chunk') {
@@ -626,7 +626,7 @@
 
     const styleClass = `lingokey-style-${settings?.bilingualStyle || 'subtle'}`;
     const concurrency = Math.max(1, Math.min(6, Number(settings?.concurrency) || 3));
-    const pageEngine = settings?.pageEngine || 'microsoft-free';
+    const pageEngine = settings?.pageEngine || 'llm';
     const token = ++pageAbortToken;
     pageState = 'translating';
 
@@ -670,10 +670,10 @@
             }
             res = { ok: true, translations, engineUsed: 'chrome-builtin' };
           } catch {
-            // Fall back to background worker (microsoft-free)
+            // Fall back to user's configured LLM/DeepL profile
             res = await new Promise((resolve) => {
               chrome.runtime.sendMessage(
-                { action: 'translate_batch', texts: batch.map((b) => b.text), engine: 'microsoft-free' },
+                { action: 'translate_batch', texts: batch.map((b) => b.text), engine: 'llm' },
                 (response) => resolve(response || { ok: false, error: 'No response' })
               );
             });

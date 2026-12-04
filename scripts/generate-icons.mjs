@@ -76,21 +76,21 @@ function renderIcon(size) {
       }
       const alpha = dist > radius - 0.5 ? Math.round((radius + 0.5 - dist) * 255) : 255;
 
-      // Indigo (#4f46e5) to Violet (#7c3aed) gradient
+      // Fresh Mint-Teal (#0d9488) to Emerald (#10b981) gradient
       const t = (x + y) / (2 * size);
-      let r = Math.round(79 + (124 - 79) * t);
-      let g = Math.round(70 + (58 - 70) * t);
-      let b = Math.round(229 + (237 - 229) * t);
+      let r = Math.round(13 + (16 - 13) * t);
+      let g = Math.round(148 + (185 - 148) * t);
+      let b = Math.round(136 + (129 - 136) * t);
 
-      // Normalized coords [0, 1] for crisp stylized "LK" / translation bars glyph
+      // Stylized "T" + bilingual translation bars glyph
       const nx = x / size;
       const ny = y / size;
-      const isLeftBar = nx >= 0.24 && nx <= 0.36 && ny >= 0.24 && ny <= 0.76;
-      const isBottomBar = nx >= 0.24 && nx <= 0.56 && ny >= 0.64 && ny <= 0.76;
-      const isTopDot = nx >= 0.50 && nx <= 0.76 && ny >= 0.24 && ny <= 0.35;
-      const isMidDot = nx >= 0.50 && nx <= 0.70 && ny >= 0.43 && ny <= 0.54;
+      const isTopT = nx >= 0.20 && nx <= 0.62 && ny >= 0.24 && ny <= 0.35;
+      const isStemT = nx >= 0.35 && nx <= 0.47 && ny >= 0.24 && ny <= 0.76;
+      const isBar1 = nx >= 0.56 && nx <= 0.80 && ny >= 0.48 && ny <= 0.58;
+      const isBar2 = nx >= 0.56 && nx <= 0.74 && ny >= 0.65 && ny <= 0.75;
 
-      if (isLeftBar || isBottomBar || isTopDot || isMidDot) {
+      if (isTopT || isStemT || isBar1 || isBar2) {
         r = 255;
         g = 255;
         b = 255;

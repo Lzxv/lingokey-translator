@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "LingoKey - カスタム LLM AI 翻訳"
+    "message": "TransMint - カスタム LLM バイリンガル翻訳"
   },
   "extShortName": {
-    "message": "LingoKey"
+    "message": "TransMint"
   },
   "extDescription": {
-    "message": "OpenAI / DeepSeek / Claude / Gemini / Ollama など自分の LLM API で使えるバイリンガルWebページ＆選択テキスト翻訳拡張機能。"
+    "message": "Chrome 端末内 AI と自分の LLM / DeepL 公式 API に対応した軽量・プライバシー重視のバイリンガル翻訳拡張機能。"
   },
   "cmdTogglePage": {
     "message": "バイリンガルページ翻訳のオン/オフを切替"

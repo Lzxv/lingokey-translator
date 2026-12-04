@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "LingoKey - 自定义大模型 AI 翻译"
+    "message": "TransMint - 自定义大模型双语翻译"
   },
   "extShortName": {
-    "message": "LingoKey"
+    "message": "TransMint"
   },
   "extDescription": {
-    "message": "支持自定义大模型 API（OpenAI / DeepSeek / Claude / Gemini / Ollama）的沉浸式双语网页与划词流式翻译插件。"
+    "message": "轻量隐私的沉浸式双语网页与划词流式翻译插件，支持浏览器端侧离线 AI 与自定义大模型 / DeepL 官方 API。"
   },
   "cmdTogglePage": {
     "message": "开启/关闭沉浸式双语网页翻译"

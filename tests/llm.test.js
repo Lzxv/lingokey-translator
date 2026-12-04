@@ -7,7 +7,8 @@ import {
   extractStreamDelta,
   fetchAvailableModels,
   parseCustomHeaders,
-  streamTranslation
+  streamTranslation,
+  translateWithDeepL
 } from '../src/shared/llm.js';
 
 test('parseCustomHeaders supports JSON and key-value lines', () => {
@@ -163,4 +164,26 @@ test('fetchAvailableModels parses OpenAI and Gemini responses', async () => {
     }
   );
   assert.deepEqual(geminiModels, ['gemini-3.8-flash']);
+});
+
+test('translateWithDeepL sends official DeepL-Auth-Key batch request', async () => {
+  const out = await translateWithDeepL(
+    { apiType: 'deepl', baseUrl: 'https://api-free.deepl.com/v2', apiKey: 'dp-free-key' },
+    ['Hello', 'World'],
+    {
+      targetLang: 'zh-CN',
+      fetchImpl: async (url, init) => {
+        assert.equal(url, 'https://api-free.deepl.com/v2/translate');
+        assert.equal(init.headers.Authorization, 'DeepL-Auth-Key dp-free-key');
+        const body = JSON.parse(init.body);
+        assert.deepEqual(body.text, ['Hello', 'World']);
+        assert.equal(body.target_lang, 'ZH-HANS');
+        return new Response(
+          JSON.stringify({ translations: [{ text: '你好' }, { text: '世界' }] }),
+          { status: 200 }
+        );
+      }
+    }
+  );
+  assert.deepEqual(out, ['你好', '世界']);
 });

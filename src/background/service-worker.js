@@ -1,12 +1,11 @@
 import { LRUCache, makeCacheKey } from '../shared/cache.js';
-import { PROVIDER_PRESETS } from '../shared/constants.js';
-import { translateWithFreeEngine } from '../shared/free-engines.js';
 import { resolveUiLang, t } from '../shared/i18n.js';
 import {
   completeTranslation,
   fetchAvailableModels,
   streamTranslation,
-  testProfileConnection
+  testProfileConnection,
+  translateWithDeepL
 } from '../shared/llm.js';
 import { buildBatchPrompt, buildSinglePrompt, parseBatchResponse } from '../shared/prompts.js';
 import {
@@ -59,14 +58,6 @@ function buildContentStrings(uiLang) {
   return strings;
 }
 
-function profileHasKeyOrLocal(profile) {
-  if (!profile) return false;
-  if (profile.apiKey?.trim()) return true;
-  const preset = PROVIDER_PRESETS.find((p) => p.id === profile.presetId);
-  if (preset && !preset.requiresKey) return true;
-  return profile.apiType === 'openai' && /localhost|127\.0\.0\.1/.test(profile.baseUrl || '');
-}
-
 async function ensureCacheReady() {
   if (cacheHydrated) return;
   const entries = await loadCacheEntries();
@@ -86,12 +77,12 @@ async function setupContextMenus() {
   const lang = resolveUiLang(settings.uiLang);
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
-      id: 'lingokey-translate-selection',
+      id: 'transmint-translate-selection',
       title: t('menuTranslateSelection', lang),
       contexts: ['selection']
     });
     chrome.contextMenus.create({
-      id: 'lingokey-toggle-page',
+      id: 'transmint-toggle-page',
       title: t('menuTogglePage', lang),
       contexts: ['page']
     });
@@ -104,12 +95,12 @@ chrome.runtime.onInstalled.addListener(() => {
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (!tab?.id) return;
-  if (info.menuItemId === 'lingokey-translate-selection' && info.selectionText) {
+  if (info.menuItemId === 'transmint-translate-selection' && info.selectionText) {
     chrome.tabs.sendMessage(tab.id, {
       action: 'trigger_selection_translate',
       text: info.selectionText
     }).catch(() => {});
-  } else if (info.menuItemId === 'lingokey-toggle-page') {
+  } else if (info.menuItemId === 'transmint-toggle-page') {
     chrome.tabs.sendMessage(tab.id, {
       action: 'toggle_page_translate'
     }).catch(() => {});
@@ -127,7 +118,7 @@ chrome.commands.onCommand.addListener(async (command) => {
 });
 
 chrome.runtime.onConnect.addListener((port) => {
-  if (port.name !== 'lingokey-stream') return;
+  if (port.name !== 'transmint-stream') return;
   let controller = null;
 
   port.onDisconnect.addListener(() => {
@@ -152,46 +143,29 @@ chrome.runtime.onConnect.addListener((port) => {
       const sourceLang = msg.sourceLang || settings.sourceLang;
       const targetLang = msg.targetLang || settings.targetLang;
       const style = msg.style || settings.style;
-
-      // Determine engine: explicit msg.engine > settings.selectionEngine > 'llm'
-      let engine = msg.engine || settings.selectionEngine || 'llm';
-      let fallbackUsed = false;
-      if (engine === 'llm' && !msg.forceLlm && !profileHasKeyOrLocal(profile)) {
-        engine = 'microsoft-free';
-        fallbackUsed = true;
-      }
-
-      const isFree = engine === 'microsoft-free' || engine === 'google-free' || engine === 'chrome-builtin';
-      const effectiveEngine = engine === 'chrome-builtin' ? 'microsoft-free' : engine;
+      const isDeepL = profile.apiType === 'deepl';
 
       const cacheKey = makeCacheKey({
         text,
         targetLang,
-        style: isFree ? 'free' : style,
-        model: isFree ? effectiveEngine : profile.model,
-        apiType: isFree ? effectiveEngine : profile.apiType
+        style: isDeepL ? 'deepl' : style,
+        model: profile.model,
+        apiType: profile.apiType
       });
 
       if (settings.enableCache && !msg.bypassCache) {
         const hit = cache.get(cacheKey);
         if (hit) {
           port.postMessage({ type: 'chunk', delta: hit });
-          port.postMessage({
-            type: 'done',
-            text: hit,
-            cached: true,
-            model: isFree
-              ? `${effectiveEngine === 'google-free' ? 'Google Free' : 'Microsoft Free'}${fallbackUsed ? ' (Auto)' : ''}`
-              : profile.model
-          });
+          port.postMessage({ type: 'done', text: hit, cached: true, model: profile.model });
           recordStats({ chars: text.length, cached: true }).catch(() => {});
           return;
         }
       }
 
       let full = '';
-      if (isFree) {
-        const [translated] = await translateWithFreeEngine(effectiveEngine, [text], {
+      if (isDeepL) {
+        const [translated] = await translateWithDeepL(profile, [text], {
           sourceLang,
           targetLang,
           signal: controller.signal
@@ -225,14 +199,7 @@ chrome.runtime.onConnect.addListener((port) => {
         scheduleCachePersist();
       }
       recordStats({ chars: text.length, cached: false }).catch(() => {});
-      port.postMessage({
-        type: 'done',
-        text: full,
-        cached: false,
-        model: isFree
-          ? `${effectiveEngine === 'google-free' ? 'Google Free' : 'Microsoft Free'}${fallbackUsed ? ' (Auto)' : ''}`
-          : profile.model
-      });
+      port.postMessage({ type: 'done', text: full, cached: false, model: profile.model });
     } catch (err) {
       if (err?.name === 'AbortError') return;
       try {
@@ -255,13 +222,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         const sourceLang = msg.sourceLang || settings.sourceLang;
         const targetLang = msg.targetLang || settings.targetLang;
         const style = msg.style || settings.style;
-
-        let engine = msg.engine || settings.pageEngine || 'microsoft-free';
-        if (engine === 'chrome-builtin') engine = 'microsoft-free';
-        if (engine === 'llm' && !msg.forceLlm && !profileHasKeyOrLocal(profile)) {
-          engine = 'microsoft-free';
-        }
-        const isFree = engine === 'microsoft-free' || engine === 'google-free';
+        const isDeepL = profile.apiType === 'deepl';
 
         const results = new Array(texts.length).fill('');
         const uncachedIndices = [];
@@ -274,9 +235,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
           const key = makeCacheKey({
             text: clean,
             targetLang,
-            style: isFree ? 'free' : style,
-            model: isFree ? engine : profile.model,
-            apiType: isFree ? engine : profile.apiType
+            style: isDeepL ? 'deepl' : style,
+            model: profile.model,
+            apiType: profile.apiType
           });
           if (settings.enableCache && !msg.bypassCache) {
             const hit = cache.get(key);
@@ -292,8 +253,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 
         if (uncachedTexts.length > 0) {
           let translatedList;
-          if (isFree) {
-            translatedList = await translateWithFreeEngine(engine, uncachedTexts, {
+          if (isDeepL) {
+            translatedList = await translateWithDeepL(profile, uncachedTexts, {
               sourceLang,
               targetLang
             });
@@ -328,9 +289,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
               const key = makeCacheKey({
                 text: uncachedTexts[idx],
                 targetLang,
-                style: isFree ? 'free' : style,
-                model: isFree ? engine : profile.model,
-                apiType: isFree ? engine : profile.apiType
+                style: isDeepL ? 'deepl' : style,
+                model: profile.model,
+                apiType: profile.apiType
               });
               cache.set(key, tr);
             }
@@ -343,7 +304,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
           recordStats({ chars: 0, cached: true, count: cacheHitCount }).catch(() => {});
         }
 
-        sendResponse({ ok: true, translations: results, engineUsed: engine });
+        sendResponse({ ok: true, translations: results, engineUsed: isDeepL ? 'deepl' : 'llm' });
         return;
       }
 

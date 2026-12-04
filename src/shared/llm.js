@@ -1,9 +1,62 @@
 /**
- * Unified LLM API adapter supporting:
- * - openai (OpenAI, DeepSeek, OpenRouter, SiliconFlow, Ollama, Groq, custom OpenAI-compatible)
+ * Unified official translation API adapter supporting:
+ * - openai (OpenAI, DeepSeek, Groq, Cerebras, OpenRouter, SiliconFlow, Ollama, custom OpenAI-compatible)
  * - anthropic (Claude Messages API)
  * - gemini (Google Gemini generateContent / streamGenerateContent API)
+ * - deepl (DeepL Official API Free & Pro: /v2/translate)
  */
+
+const DEEPL_TARGET_MAP = {
+  'zh-CN': 'ZH-HANS',
+  'zh-TW': 'ZH-HANT',
+  en: 'EN',
+  ja: 'JA',
+  ko: 'KO',
+  fr: 'FR',
+  de: 'DE',
+  es: 'ES',
+  ru: 'RU'
+};
+
+export function mapDeepLTarget(code) {
+  return DEEPL_TARGET_MAP[code] || String(code || 'EN').toUpperCase();
+}
+
+export async function translateWithDeepL(
+  profile,
+  texts,
+  { sourceLang = 'auto', targetLang = 'zh-CN', signal, fetchImpl = fetch } = {}
+) {
+  const baseUrl = normalizeBaseUrl(profile.baseUrl) || 'https://api-free.deepl.com/v2';
+  const apiKey = (profile.apiKey || '').trim();
+  const extraHeaders = parseCustomHeaders(profile.customHeaders);
+  if (!apiKey) throw new Error('DeepL API requires an API Key');
+
+  const endpoint = baseUrl.endsWith('/translate') ? baseUrl : `${baseUrl}/translate`;
+  const payload = {
+    text: Array.isArray(texts) ? texts : [String(texts || '')],
+    target_lang: mapDeepLTarget(targetLang)
+  };
+  if (sourceLang && sourceLang !== 'auto') {
+    payload.source_lang = String(sourceLang).split('-')[0].toUpperCase();
+  }
+
+  const response = await fetchImpl(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `DeepL-Auth-Key ${apiKey}`,
+      ...extraHeaders
+    },
+    body: JSON.stringify(payload),
+    signal
+  });
+  if (!response.ok) {
+    throw await formatHttpError(response);
+  }
+  const json = await response.json();
+  return (json.translations || []).map((t) => t.text || '');
+}
 
 export function normalizeBaseUrl(url) {
   return (url || '').trim().replace(/\/+$/, '');
@@ -260,6 +313,17 @@ export async function streamTranslation(profile, prompt, onDelta, { signal, fetc
 
 export async function testProfileConnection(profile, { fetchImpl = fetch } = {}) {
   const start = Date.now();
+  if (profile.apiType === 'deepl') {
+    const [reply] = await translateWithDeepL(profile, ['Hello'], {
+      targetLang: 'zh-CN',
+      fetchImpl
+    });
+    return {
+      ok: true,
+      latencyMs: Date.now() - start,
+      reply: (reply || 'OK').slice(0, 60)
+    };
+  }
   const text = await completeTranslation(
     profile,
     {
@@ -277,6 +341,9 @@ export async function testProfileConnection(profile, { fetchImpl = fetch } = {})
 
 export async function fetchAvailableModels(profile, { fetchImpl = fetch } = {}) {
   const apiType = profile.apiType || 'openai';
+  if (apiType === 'deepl') {
+    return ['deepl-free', 'deepl-pro'];
+  }
   const baseUrl = normalizeBaseUrl(profile.baseUrl);
   const apiKey = (profile.apiKey || '').trim();
   const extraHeaders = parseCustomHeaders(profile.customHeaders);

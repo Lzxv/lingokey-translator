@@ -1,4 +1,4 @@
-import { FREE_ENGINES, LANGUAGES, PROVIDER_PRESETS, TRANSLATION_STYLES, UI_LANGUAGES } from '../shared/constants.js';
+import { LANGUAGES, PAGE_ENGINES, PROVIDER_PRESETS, TRANSLATION_STYLES, UI_LANGUAGES } from '../shared/constants.js';
 import { applyI18n, resolveUiLang, t } from '../shared/i18n.js';
 import { getSettings, saveSettings } from '../shared/storage.js';
 
@@ -190,13 +190,17 @@ function readProfileFromEditor() {
 }
 
 function renderPrefs() {
-  const engineOpts = FREE_ENGINES.map(
+  const engineOpts = PAGE_ENGINES.map(
     (e) => `<option value="${e.id}">${escapeHtml(t(e.labelKey, uiLang))}</option>`
   ).join('');
   els.prefPageEngine.innerHTML = engineOpts;
-  els.prefPageEngine.value = settings.pageEngine || 'microsoft-free';
+  els.prefPageEngine.value = PAGE_ENGINES.some((e) => e.id === settings.pageEngine)
+    ? settings.pageEngine
+    : 'llm';
   els.prefSelectionEngine.innerHTML = engineOpts;
-  els.prefSelectionEngine.value = settings.selectionEngine || 'llm';
+  els.prefSelectionEngine.value = PAGE_ENGINES.some((e) => e.id === settings.selectionEngine)
+    ? settings.selectionEngine
+    : 'llm';
 
   els.prefUiLang.innerHTML = UI_LANGUAGES.map(
     (l) => `<option value="${l.code}">${l.label}</option>`
@@ -399,7 +403,7 @@ async function init() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'lingokey-settings.json';
+    a.download = 'transmint-settings.json';
     a.click();
     URL.revokeObjectURL(url);
     showToast(t('toastExported', uiLang));

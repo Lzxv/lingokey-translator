@@ -28,7 +28,7 @@ if (manifest.manifest_version !== 3) {
 console.log(`Built ${manifest.name} v${manifest.version} -> dist/`);
 
 if (shouldZip) {
-  const zipName = `lingokey-v${manifest.version}.zip`;
+  const zipName = `transmint-v${manifest.version}.zip`;
   const zipPath = path.join(root, zipName);
   fs.rmSync(zipPath, { force: true });
   try {
