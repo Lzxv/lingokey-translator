@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "TransMint - ИИ-переводчик (BYOK)"
+  },
+  "extShortName": {
+    "message": "TransMint"
+  },
+  "extDescription": {
+    "message": "Лёгкий и приватный двуязычный переводчик веб-страниц и выделенного текста со встроенным ИИ браузера и вашим API LLM / DeepL."
+  },
+  "cmdTogglePage": {
+    "message": "Включить/выключить двуязычный перевод страницы"
+  },
+  "cmdTranslateSelection": {
+    "message": "Перевести выделенный текст"
+  }
+}

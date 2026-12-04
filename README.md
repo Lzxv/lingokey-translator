@@ -20,7 +20,7 @@ Translate webpages and selected text using **Chrome/Edge Built-in On-Device AI**
   - **Immersive Bilingual Page Translate (`Alt+T`)**: Batched, concurrent side-by-side webpage translation that skips code blocks and navigation bars, with show/hide toggle.
   - **Quick Popup Translator**: Translate pasted text directly from the toolbar popup.
 - **Local LRU Translation Cache**: Caches translated segments locally to save repeated token usage.
-- **Multilingual UI**: Supports English, 简体中文, 繁體中文, and 日本語.
+- **Multilingual UI (8 Languages)**: Supports English, 简体中文, 繁體中文, 日本語, Deutsch, Español, Français, and Русский.
 
 ## Installation
 
@@ -62,6 +62,6 @@ All API keys, profiles, preferences, and translation caches are stored exclusive
   - 原生支持 **DeepL 官方 API Free**（每月 50 万字符免费额度）、**Google Gemini 免费层**、**Groq / Cerebras 免费层**、**OpenRouter `:free`**、**本地 Ollama** 以及 DeepSeek、OpenAI、Anthropic Claude、硅基流动和任意自定义 OpenAI 兼容接口。
 - **一键拉取模型下拉选择**：内置最新主力模型预设，支持一键从服务商接口拉取全部可用模型并通过下拉框点选。
 - **三种翻译体验**：划词流式翻译（`Alt+Q`）、沉浸式双语网页对照（`Alt+T`）、弹窗快捷翻译。
-- **本地 LRU 缓存 & 四国语言界面**：内置 English、简体中文、繁體中文、日本語。
+- **本地 LRU 缓存 & 八国语言界面**：内置 English、简体中文、繁體中文、日本語、Deutsch、Español、Français、Русский。
 
 *免责声明：文中提及的第三方产品与接口名称均归其各自商标所有者所有，TransMint 为独立开源工具，与上述厂商无隶属或背书关系。*

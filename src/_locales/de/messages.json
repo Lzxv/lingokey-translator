@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "TransMint - KI-Übersetzer (BYOK)"
+  },
+  "extShortName": {
+    "message": "TransMint"
+  },
+  "extDescription": {
+    "message": "Leichter, datenschutzfreundlicher zweisprachiger Web- & Textübersetzer mit integrierter Browser-KI und eigener LLM-/DeepL-API."
+  },
+  "cmdTogglePage": {
+    "message": "Zweisprachige Seitenübersetzung ein-/ausschalten"
+  },
+  "cmdTranslateSelection": {
+    "message": "Markierten Text übersetzen"
+  }
+}

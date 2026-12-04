@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.1] - 2026-12-04
+
+### Added
+- **Expanded to 8 UI & Store Languages**: Added full German (`de`), Spanish (`es`), French (`fr`), and Russian (`ru`) translations across Chrome `_locales`, popup, options, content UI, and context menus.
+
 ## [1.2.0] - 2026-12-04
 
 ### Changed

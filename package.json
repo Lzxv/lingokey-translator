@@ -1,6 +1,6 @@
 {
   "name": "transmint",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "TransMint - Privacy-first BYOK AI & Official Translator Extension (OpenAI, DeepSeek, Claude, Gemini, DeepL, Ollama, Chrome Built-in AI)",
   "type": "module",
   "scripts": {

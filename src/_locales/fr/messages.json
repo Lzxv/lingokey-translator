@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "TransMint - Traducteur IA Bilingue (BYOK)"
+  },
+  "extShortName": {
+    "message": "TransMint"
+  },
+  "extDescription": {
+    "message": "Traducteur léger et respectueux de la vie privée pour pages web et sélections avec l'IA intégrée du navigateur et votre propre API LLM / DeepL."
+  },
+  "cmdTogglePage": {
+    "message": "Activer/désactiver la traduction bilingue de la page"
+  },
+  "cmdTranslateSelection": {
+    "message": "Traduire le texte sélectionné"
+  }
+}

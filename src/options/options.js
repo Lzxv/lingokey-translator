@@ -134,14 +134,7 @@ function updateModelSuggestions(models = []) {
   }
 
   const current = els.pModel.value.trim();
-  const placeholder =
-    uiLang === 'zh-CN'
-      ? `-- 从列表选择模型（共 ${models.length} 个）--`
-      : uiLang === 'zh-TW'
-      ? `-- 從列表選擇模型（共 ${models.length} 個）--`
-      : uiLang === 'ja'
-      ? `-- モデルを選択（全 ${models.length} 件）--`
-      : `-- Pick a model (${models.length} available) --`;
+  const placeholder = t('pickModelPlaceholder', uiLang, { count: models.length });
 
   els.pModelPicker.innerHTML =
     `<option value="">${escapeHtml(placeholder)}</option>` +
