@@ -4,7 +4,7 @@
 
 ### Changed
 - **Brand Renamed to TransMint**: Rebranded from LingoKey to **TransMint** across manifest, 4-language `_locales`, UI, icons (new mint-teal palette), and documentation to avoid trademark collisions.
-- **100% Official Store-Compliant Engines**: Removed undocumented third-party endpoints (`edge.microsoft.com` and `translate.googleapis.com`) to ensure full Chrome Web Store & Microsoft Edge Add-ons compliance.
+- **Streamlined Translation Engines**: Removed undocumented third-party endpoints (`edge.microsoft.com` and `translate.googleapis.com`) in favor of browser-native `Translator` API and official BYOK APIs.
 - **Added Official DeepL API Support (`apiType: 'deepl'`)**: Supports official DeepL API Free (500,000 chars/month free tier) and DeepL Pro (`/v2/translate`) alongside Chrome/Edge Built-in On-Device AI and official BYOK LLM free tiers.
 - **Trademark Disclaimer**: Added standard third-party trademark notice to README, landing page, and privacy policy.
 

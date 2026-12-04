@@ -10,7 +10,7 @@ Translate webpages and selected text using **Chrome/Edge Built-in On-Device AI**
 
 ## Features
 
-- **100% Official & Privacy-First Engines**:
+- **Flexible Translation Engines**:
   - **Browser Built-in On-Device AI (`Translator` API)**: Free, offline translation directly inside supported Chrome/Edge browsers, with hover **`✨`** one-click LLM refinement per paragraph.
   - **Official Free-Tier & BYOK APIs**: Native support for **Google Gemini** (Free Tier & Pro), **Groq** (Free Tier), **Cerebras** (Free Tier), **DeepL Official API** (Free 500k chars/mo & Pro), **OpenRouter** (Free & Paid), **DeepSeek**, **OpenAI**, **Anthropic Claude**, **SiliconFlow**, **local Ollama**, and any custom OpenAI-compatible endpoint.
 - **Live Model Fetch Picker**: Up-to-date presets plus one-click **Fetch Models** with an instant dropdown selector.
@@ -57,7 +57,7 @@ All API keys, profiles, preferences, and translation caches are stored exclusive
 
 ### 核心特性
 
-- **100% 官方合规零成本方案**：
+- **多引擎自由接入**：
   - 支持 **Chrome / Edge 端侧离线 `Translator` API**（官方内置、免费离线），配合单段悬停 **`✨`** 按钮按需调用大模型精翻。
   - 原生支持 **DeepL 官方 API Free**（每月 50 万字符免费额度）、**Google Gemini 免费层**、**Groq / Cerebras 免费层**、**OpenRouter `:free`**、**本地 Ollama** 以及 DeepSeek、OpenAI、Anthropic Claude、硅基流动和任意自定义 OpenAI 兼容接口。
 - **一键拉取模型下拉选择**：内置最新主力模型预设，支持一键从服务商接口拉取全部可用模型并通过下拉框点选。
